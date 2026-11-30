@@ -80,7 +80,6 @@ local function isFoundationFlagAccess(expression: syntax.CstExpr, flagName: stri
 		end
 	end
 
-
 	return false
 end
 
