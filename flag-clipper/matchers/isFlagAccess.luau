@@ -80,12 +80,6 @@ local function isFoundationFlagAccess(expression: syntax.CstExpr, flagName: stri
 		end
 	end
 
-	-- Handle flag property access: Flags.FlagName (for assignments like Flags.FlagName = props.boolean)
-	if expression.tag == "indexname" then
-		local unversionedFlagName = flagName:gsub("%d+$", "")
-		return expression.index.text == unversionedFlagName
-	end
-
 	return false
 end
 
