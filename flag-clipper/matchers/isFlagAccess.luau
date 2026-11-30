@@ -80,10 +80,6 @@ local function isFoundationFlagAccess(expression: syntax.CstExpr, flagName: stri
 		end
 	end
 
-	-- NOTE: property accesses on the flags table (Flags.FlagName) are intentionally NOT matched here.
-	-- Matching on the index name alone also matches unrelated tables with a same-named field
-	-- (e.g. `policy.FlagName`). Those accesses are resolved via require tracing instead:
-	-- the Flags module's table entry is tracked by its createGetFFlag call, see TrackReferences.
 
 	return false
 end
