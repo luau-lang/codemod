@@ -303,6 +303,34 @@ local function test_falsePositiveCompoundFlagAccess()
 	assert(references:isReference(psuedoTernaryFlagAccess) == false)
 end
 
+local function test_hasReferences()
+	local noRefBlock = parser.parseBlock([[
+		local other = game:GetFastFlag("OtherFlagName")
+		print(other)
+	]])
+	local noRefs = TrackReferences.new("FlagName", true, {})
+	noRefs:visit(noRefBlock)
+	assert(noRefs:hasReferences() == false)
+
+	local exprRefBlock = parser.parseBlock([[
+		if game:GetFastFlag("FlagName") then
+			print("enabled")
+		end
+	]])
+	local exprRefs = TrackReferences.new("FlagName", true, {})
+	exprRefs:visit(exprRefBlock)
+	assert(exprRefs:hasReferences() == true)
+
+	local globalFnRefBlock = parser.parseBlock([[
+		function getFlag()
+			return game:GetFastFlag("FlagName")
+		end
+	]])
+	local globalFnRefs = TrackReferences.new("FlagName", true, {})
+	globalFnRefs:visit(globalFnRefBlock)
+	assert(globalFnRefs:hasReferences() == true)
+end
+
 return function()
 	test_directFlagAccess()
 	test_flagAccessViaLocalVariable()
@@ -319,4 +347,5 @@ return function()
 	test_unaryFlagAccess()
 	test_psuedoTernaryFlagAccess()
 	test_falsePositiveCompoundFlagAccess()
+	test_hasReferences()
 end

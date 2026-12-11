@@ -70,6 +70,11 @@ local function transform(ctx: codemod.Context<Options>)
 		return codemod.DELETION_MARKER
 	end
 
+	-- Early check: avoid reprinting files that have no references to the flag
+	if not references:hasReferences() then
+		return ctx.source
+	end
+
 	local flagVisitor = visitor.create()
 
 	local simplifyCtx = {
