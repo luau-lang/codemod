@@ -355,6 +355,18 @@ local function test_earlyLoopTermination()
 	assert(apply(source) == expected)
 end
 
+local function test_untouchedFileReturnedVerbatim()
+	-- Regression test: files with no references to the target flag must be returned verbatim
+	-- rather than reprinted through the CST printer (which can fail to roundtrip some syntax,
+	-- such as parenthesized optional function types inside generic type arguments).
+	local source = [[
+		local queueRefusalHandlerRef: React.RefObject<(() -> ())?>? = nil
+		local refusalHandlerRef: React.RefObject<(() -> ())?> = React.useRef(nil :: (() -> ())?)
+	]]
+
+	assert(apply(source, "FlagName", true) == source)
+end
+
 local function test_snapshots()
 	local baseDirectory = path.joinPath(process.cwd(), "flag-clipper/tests/snapshots")
 
@@ -424,5 +436,6 @@ return function()
 	test_cleanupFastFlagsForTesting()
 	test_cleanupEntriesFromTable()
 	test_earlyLoopTermination()
+	test_untouchedFileReturnedVerbatim()
 	test_snapshots()
 end

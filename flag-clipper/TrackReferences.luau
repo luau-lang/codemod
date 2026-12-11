@@ -235,6 +235,11 @@ function TrackReferences.isGlobalReference(self: TrackReferences, globalName: st
 	return self._globalNames[globalName]
 end
 
+--- Returns whether any reference to the flag was found in the visited block
+function TrackReferences.hasReferences(self: TrackReferences): boolean
+	return next(self._expressions) ~= nil or next(self._locals) ~= nil or next(self._globalNames) ~= nil
+end
+
 --- Returns whether the provided expression is a reference to the flag being removed
 --- Either a direct reference, or an indirect reference via a local
 function TrackReferences.isReference(self: TrackReferences, expression: syntax.CstExpr): boolean
