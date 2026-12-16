@@ -100,7 +100,10 @@ local function parseSourcemap(path: string): SourcemapData
 		virtualToRealPathMap = {},
 	}
 
-	local base = if root.className == "DataModel" then "game" else "ProjectRoot"
+	local base = if root.className == "DataModel"
+		then "game"
+		elseif root.name and root.name ~= "" then `ProjectRoot/{root.name}`
+		else "ProjectRoot"
 	writePaths(data, root, base)
 
 	return data

@@ -1,9 +1,15 @@
 local parser = require("@std/syntax/parser")
 
 local resolver = require("../resolver")
+local sourcemap = require("../sourcemap")
 local tracer = require("../tracer")
 
-local function assertResolves(expr: string, value: string?, currentModuleName: string?)
+local function assertResolves(
+	expr: string,
+	value: string?,
+	currentModuleName: string?,
+	sourcemapData: sourcemap.SourcemapData?
+)
 	local block = parser.parseBlock(`require({expr})`)
 	assert(block)
 
@@ -13,7 +19,7 @@ local function assertResolves(expr: string, value: string?, currentModuleName: s
 	local call = expressionStmt.expression
 	assert(call.tag == "call")
 
-	local fileResolver = resolver.createFileResolver()
+	local fileResolver = resolver.createFileResolver(sourcemapData)
 	local tracerResult = tracer.traceRequires(block, currentModuleName or "", fileResolver)
 
 	local result = tracerResult[call]
@@ -75,6 +81,20 @@ local function test_resolveRelativeToScript()
 	assertResolves("script.Module", "game/ExampleScript/Module", "game/ExampleScript")
 end
 
+local function test_resolveFindFirstAncestorNonDataModelRoot()
+	local data = sourcemap.parseSourcemap("require-resolver/tests/fixtures/folder_root_sourcemap.json")
+	assertResolves(
+		'script:FindFirstAncestor("Toolbox").Src.Flags.getFFlagFoo',
+		"ProjectRoot/Toolbox/Src/Flags/getFFlagFoo",
+		"require-resolver/tests/fixtures/src/Components/MyComponent.luau",
+		data
+	)
+	assert(
+		sourcemap.virtualPathToRealPath(data, "ProjectRoot/Toolbox/Src/Flags/getFFlagFoo")
+			== "require-resolver/tests/fixtures/src/Flags/getFFlagFoo.luau"
+	)
+end
+
 return function()
 	test_resolvesGameGlobal()
 	test_resolveAbsoluteIndexName()
@@ -88,4 +108,5 @@ return function()
 	test_resolveFindFirstAncestor()
 	test_findFirstAncestorFailsIfMissing()
 	test_resolveRelativeToScript()
+	test_resolveFindFirstAncestorNonDataModelRoot()
 end
