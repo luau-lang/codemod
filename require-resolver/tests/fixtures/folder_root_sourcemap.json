@@ -1,0 +1,34 @@
+{
+  "name": "Toolbox",
+  "className": "Folder",
+  "children": [
+    {
+      "name": "Src",
+      "className": "Folder",
+      "children": [
+        {
+          "name": "Components",
+          "className": "Folder",
+          "children": [
+            {
+              "name": "MyComponent",
+              "className": "ModuleScript",
+              "filePaths": ["src/Components/MyComponent.luau"]
+            }
+          ]
+        },
+        {
+          "name": "Flags",
+          "className": "Folder",
+          "children": [
+            {
+              "name": "getFFlagFoo",
+              "className": "ModuleScript",
+              "filePaths": ["src/Flags/getFFlagFoo.luau"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
