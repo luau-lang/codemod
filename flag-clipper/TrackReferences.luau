@@ -126,6 +126,25 @@ function TrackReferences.new(
 			local callExpr = node.func
 			if self._expressions[callExpr] then
 				self._expressions[node] = flagValue
+			elseif #node.arguments == 1 and self._expressionTableData[node.arguments[1]] then
+				local isTableWrapper = (callExpr.tag == "local" and callExpr["local"].name.text == "strict")
+					or (callExpr.tag == "global" and callExpr.name.text == "strict")
+					or (
+						callExpr.tag == "indexname"
+						and callExpr.index.text == "freeze"
+						and callExpr.expression.tag == "global"
+						and callExpr.expression.name.text == "table"
+					)
+				if isTableWrapper then
+					self._expressionTableData[node] = self._expressionTableData[node.arguments[1]]
+				end
+			end
+		elseif node.tag == "cast" then
+			if self._expressions[node.operand] ~= nil then
+				self._expressions[node] = self._expressions[node.operand]
+			end
+			if self._expressionTableData[node.operand] then
+				self._expressionTableData[node] = self._expressionTableData[node.operand]
 			end
 		elseif node.tag == "indexname" then
 			local tableData = self._expressionTableData[node.expression]
@@ -298,9 +317,13 @@ function getModuleInfo(
 	end
 
 	local requirePath = requireCallInfo.moduleName
+	local virtualPath: string? = nil
 	if sourcemap.isVirtualPath(requirePath) then
 		assert(sourcemapData, "Encountered a virtual path, but no sourcemap information was available")
+		virtualPath = requirePath
 		requirePath = sourcemap.virtualPathToRealPath(sourcemapData, requirePath)
+	elseif sourcemapData then
+		virtualPath = sourcemap.realPathToVirtualPath(sourcemapData, requirePath)
 	end
 
 	if not requirePath then
@@ -326,6 +349,33 @@ function getModuleInfo(
 			local references = TrackReferences.new(flagName, flagValue, requireInfo, sourcemapData)
 			references:visit(block)
 			result.tableData = references._expressionTableData[returnedExpression]
+		end
+
+		if
+			sourcemapData
+			and virtualPath
+			and string.find(contents, "GetChildren", 1, true) ~= nil
+			and (
+				result.tableData == nil
+				or (#result.tableData.flagProperties == 0 and next(result.tableData.nestedTableData) == nil)
+			)
+		then
+			local childPaths = sourcemap.getChildRealPaths(sourcemapData, virtualPath)
+			if childPaths then
+				local flagProperties: { string } = {}
+				for childName, childRealPath in childPaths do
+					if string.find(childName, flagName, 1, true) ~= nil then
+						local childContents = fs.readFileToString(childRealPath)
+						local childBlock = parser.parseBlock(childContents)
+						if childBlock and isFlagModule(childBlock, flagName) then
+							table.insert(flagProperties, childName)
+						end
+					end
+				end
+				if #flagProperties > 0 then
+					result.tableData = { flagProperties = flagProperties, nestedTableData = {} }
+				end
+			end
 		end
 	end
 
