@@ -14,9 +14,11 @@ local function resolveStringRequire(path: string, from: ModuleName): ModuleInfo?
 	return nil
 end
 
-local function getParentPath(path: string)
+local function getParentPath(path: string): string?
 	local parts = string.split(path, "/")
-	assert(#parts > 1)
+	if #parts <= 1 then
+		return nil
+	end
 	table.remove(parts)
 	return table.concat(parts, "/")
 end
@@ -63,7 +65,8 @@ local function createFileResolver(sourcemapData: sourcemap.SourcemapData?)
 		elseif expression.tag == "indexname" then
 			local indexName = expression.index.text
 			if indexName == "Parent" then
-				return { moduleName = getParentPath(context.moduleName) }
+				local parentPath = getParentPath(context.moduleName)
+				return if parentPath then { moduleName = parentPath } else nil
 			else
 				return { moduleName = `{context.moduleName}/{indexName}` }
 			end
@@ -71,7 +74,8 @@ local function createFileResolver(sourcemapData: sourcemap.SourcemapData?)
 			if expression.index.tag == "string" then
 				local indexName = expression.index.value.text
 				if indexName == "Parent" then
-					return { moduleName = getParentPath(context.moduleName) }
+					local parentPath = getParentPath(context.moduleName)
+					return if parentPath then { moduleName = parentPath } else nil
 				else
 					return { moduleName = `{context.moduleName}/{indexName}` }
 				end
