@@ -1,0 +1,30 @@
+{
+  "name": "Test",
+  "className": "DataModel",
+  "children": [
+    {
+      "name": "Framework",
+      "className": "ModuleScript",
+      "filePaths": ["input/Framework/init.luau"],
+      "children": [
+        {
+          "name": "SharedFlags",
+          "className": "ModuleScript",
+          "filePaths": ["input/Framework/SharedFlags/init.luau"],
+          "children": [
+            {
+              "name": "getFFlagFlagName",
+              "className": "ModuleScript",
+              "filePaths": ["input/Framework/SharedFlags/getFFlagFlagName.luau"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Consumer",
+      "className": "ModuleScript",
+      "filePaths": ["input/Consumer.luau"]
+    }
+  ]
+}
