@@ -106,9 +106,45 @@ local function parseSourcemap(path: string): SourcemapData
 	return data
 end
 
+local function getChildRealPaths(data: SourcemapData, virtualPath: string): { [string]: string }?
+	local parts = string.split(virtualPath, "/")
+	if #parts == 0 then
+		return nil
+	end
+
+	local node: SourcemapNode? = data.root
+	for i = 2, #parts do
+		if not node or not node.children then
+			return nil
+		end
+		local nextNode: SourcemapNode? = nil
+		for _, child in node.children do
+			if child.name == parts[i] then
+				nextNode = child
+				break
+			end
+		end
+		node = nextNode
+	end
+
+	if not node or not node.children then
+		return nil
+	end
+
+	local result: { [string]: string } = {}
+	for _, child in node.children do
+		local realPath = getRealPath(data, child)
+		if realPath then
+			result[child.name] = realPath
+		end
+	end
+	return result
+end
+
 return {
 	parseSourcemap = parseSourcemap,
 	isVirtualPath = isVirtualPath,
 	realPathToVirtualPath = realPathToVirtualPath,
 	virtualPathToRealPath = virtualPathToRealPath,
+	getChildRealPaths = getChildRealPaths,
 }
